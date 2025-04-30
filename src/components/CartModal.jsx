@@ -1,17 +1,23 @@
-import { Fragment } from 'react';
+import { Fragment ,useEffect,useState} from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { XMarkIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 
-const CartModal = ({ isOpen, setIsOpen }) => {
-  const { 
-    cartItems, 
-    removeFromCart, 
-    updateQuantity,
-    getCartTotal,
-    getCartCount
-  } = useCart();
+const CartModal = ({ isOpen, setIsOpen,Link}) => {
+  const { cart, isLoading, removeFromCart, updateQuantity, cartTotal } =
+    useCart();
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    try {
+      // أي عمليات قد تسبب أخطاء
+    } catch (err) {
+      setError(err.message);
+    }
+  }, []);
+
+  if (isLoading) return <div>جاري تحميل السلة...</div>;
+  if (error) return <div>حدث خطأ: {error}</div>;
 
   return (
     <Transition.Root show={isOpen} as={Fragment}>
@@ -44,7 +50,9 @@ const CartModal = ({ isOpen, setIsOpen }) => {
                   <div className="flex h-full flex-col overflow-y-scroll bg-white shadow-xl">
                     <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
                       <div className="flex items-start justify-between">
-                        <Dialog.Title className="text-lg font-medium text-gray-900">سلة التسوق</Dialog.Title>
+                        <Dialog.Title className="text-lg font-medium text-gray-900">
+                          سلة التسوق
+                        </Dialog.Title>
                         <div className="ml-3 flex h-7 items-center">
                           <button
                             type="button"
@@ -59,10 +67,14 @@ const CartModal = ({ isOpen, setIsOpen }) => {
                       </div>
 
                       <div className="mt-8">
-                        {cartItems.length === 0 ? (
+                        {cart.length === 0 ? (
                           <div className="text-center py-12">
-                            <h3 className="mt-2 text-sm font-medium text-gray-900">سلة التسوق فارغة</h3>
-                            <p className="mt-1 text-sm text-gray-500">ابدئي التسوق الآن لإضافة منتجات إلى سلتك</p>
+                            <h3 className="mt-2 text-sm font-medium text-gray-900">
+                              سلة التسوق فارغة
+                            </h3>
+                            <p className="mt-1 text-sm text-gray-500">
+                              ابدئي التسوق الآن لإضافة منتجات إلى سلتك
+                            </p>
                             <div className="mt-6">
                               <Link
                                 to="/products"
@@ -75,13 +87,16 @@ const CartModal = ({ isOpen, setIsOpen }) => {
                           </div>
                         ) : (
                           <div className="flow-root">
-                            <ul role="list" className="-my-6 divide-y divide-gray-200">
-                              {cartItems.map((item) => (
+                            <ul
+                              role="list"
+                              className="-my-6 divide-y divide-gray-200"
+                            >
+                              {cart.map((item) => (
                                 <li key={item.id} className="flex py-6">
                                   <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border border-gray-200">
                                     <img
-                                      src={item.image}
-                                      alt={item.name}
+                                      src={item.product.image}
+                                      alt={item.product.name}
                                       className="h-full w-full object-cover object-center"
                                     />
                                   </div>
@@ -90,16 +105,26 @@ const CartModal = ({ isOpen, setIsOpen }) => {
                                     <div>
                                       <div className="flex justify-between text-base font-medium text-gray-900">
                                         <h3 className="text-right">
-                                          {item.name}
+                                          {item.product.name}
                                         </h3>
-                                        <p className="ml-4">{item.price} ريال</p>
+                                        <p className="ml-4">
+                                          {item.product.price} ريال
+                                        </p>
                                       </div>
                                       <div className="mt-1 flex flex-wrap gap-2 text-sm text-gray-500">
                                         <div className="flex items-center">
                                           <span className="ml-1">المقاس:</span>
-                                          <select 
-                                            value={item.size} 
-                                            onChange={(e) => updateQuantity(item.id, item.quantity, e.target.value, item.color)}
+                                          <p>{item.size}</p>
+                                          {/* <select
+                                            value={item.size}
+                                            onChange={(e) =>
+                                              updateQuantity(
+                                                item.product.id,
+                                                item.product.quantity,
+                                                e.target.value,
+                                                item.color
+                                              )
+                                            }
                                             className="ml-2 rounded border-gray-300 text-sm"
                                           >
                                             {item.availableSizes.map((size) => (
@@ -107,40 +132,63 @@ const CartModal = ({ isOpen, setIsOpen }) => {
                                                 {size}
                                               </option>
                                             ))}
-                                          </select>
+                                          </select> */}
                                         </div>
-                                        <div className="flex items-center">
+                                        {/* <div className="flex items-center">
                                           <span className="ml-1">اللون:</span>
                                           <div className="flex gap-1 mr-1">
-                                            {item.availableColors.map((color) => (
-                                              <button
-                                                key={color.name}
-                                                className={`w-6 h-6 rounded-full border-2 ${
-                                                  item.color === color.name
-                                                    ? 'border-gray-600'
-                                                    : 'border-transparent'
-                                                }`}
-                                                style={{ backgroundColor: color.hex }}
-                                                onClick={() => updateQuantity(item.id, item.quantity, item.size, color.name)}
-                                                title={color.name}
-                                              />
-                                            ))}
+                                            {item.availableColors.map(
+                                              (color) => (
+                                                <button
+                                                  key={color.name}
+                                                  className={`w-6 h-6 rounded-full border-2 ${
+                                                    item.color === color.name
+                                                      ? "border-gray-600"
+                                                      : "border-transparent"
+                                                  }`}
+                                                  style={{
+                                                    backgroundColor: color.hex,
+                                                  }}
+                                                  onClick={() =>
+                                                    updateQuantity(
+                                                      item.id,
+                                                      item.quantity,
+                                                      item.size,
+                                                      color.name
+                                                    )
+                                                  }
+                                                  title={color.name}
+                                                />
+                                              )
+                                            )}
                                           </div>
-                                        </div>
+                                        </div> */}
                                       </div>
                                     </div>
                                     <div className="flex flex-1 items-end justify-between text-sm">
                                       <div className="flex items-center space-x-4 rtl:space-x-reverse">
                                         <button
                                           className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 hover:bg-purple-200 flex items-center justify-center transition-colors duration-200"
-                                          onClick={() => updateQuantity(item.id, item.quantity - 1, item.size, item.color)}
+                                          onClick={() =>
+                                            updateQuantity(
+                                              item.product?.id,
+                                              item.quantity -1
+                                            )
+                                          }
                                         >
                                           -
                                         </button>
-                                        <span className="text-gray-900 font-medium">{item.quantity}</span>
+                                        <span className="text-gray-900 font-medium">
+                                          {item.quantity}
+                                        </span>
                                         <button
                                           className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 hover:bg-purple-200 flex items-center justify-center transition-colors duration-200"
-                                          onClick={() => updateQuantity(item.id, item.quantity + 1, item.size, item.color)}
+                                          onClick={() =>
+                                            updateQuantity(
+                                              item.product?.id,
+                                              item.quantity + 1
+                                            )
+                                          }
                                         >
                                           +
                                         </button>
@@ -148,7 +196,7 @@ const CartModal = ({ isOpen, setIsOpen }) => {
 
                                       <button
                                         type="button"
-                                        onClick={() => removeFromCart(item.id)}
+                                        onClick={() => removeFromCart(item.product.id)}
                                         className="font-medium text-red-600 hover:text-red-500 transition-colors duration-200"
                                       >
                                         <TrashIcon className="h-5 w-5" />
@@ -163,13 +211,15 @@ const CartModal = ({ isOpen, setIsOpen }) => {
                       </div>
                     </div>
 
-                    {cartItems.length > 0 && (
+                    {cart.length > 0 && (
                       <div className="border-t border-gray-200 px-4 py-6 sm:px-6">
                         <div className="flex justify-between text-base font-medium text-gray-900">
                           <p>المجموع</p>
-                          <p>{getCartTotal()} ريال</p>
+                          {/* <p>{cartTotal()} ريال</p> */}
                         </div>
-                        <p className="mt-0.5 text-sm text-gray-500">الشحن والضرائب تحسب عند الدفع</p>
+                        <p className="mt-0.5 text-sm text-gray-500">
+                          الشحن والضرائب تحسب عند الدفع
+                        </p>
                         <div className="mt-6 space-y-3">
                           <Link
                             to="/cart"

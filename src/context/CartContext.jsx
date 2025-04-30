@@ -1,120 +1,181 @@
-import { createContext, useContext, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from "react";
+import { toast } from "react-toastify";
 
 const CartContext = createContext();
 
-export const useCart = () => {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error('useCart must be used within a CartProvider');
-  }
-  return context;
-};
-
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      name: "فستان سهرة أنيق",
-      price: 79.99,
-      quantity: 1,
-      image:
-        "https://images.unsplash.com/photo-1566174053879-31528523f8ae?ixlib=rb-4.0.3",
-      size: "M",
-      availableSizes: ["XS", "S", "M", "L", "XL"],
-      color: "أزرق داكن",
-      availableColors: [
-        { name: "أزرق داكن", hex: "#1e3a8a" },
-        { name: "أحمر", hex: "#dc2626" },
-        { name: "أسود", hex: "#171717" },
-        { name: "ذهبي", hex: "#b45309" },
-      ],
-    },
-    {
-      id: 2,
-      name: "فستان صيفي مزهر",
-      price: 59.99,
-      quantity: 2,
-      image:
-        "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?ixlib=rb-4.0.3",
-      size: "S",
-      availableSizes: ["XS", "S", "M", "L"],
-      color: "زهري مزهر",
-      availableColors: [
-        { name: "زهري مزهر", hex: "#ec4899" },
-        { name: "أخضر فاتح", hex: "#22c55e" },
-        { name: "أزرق سماوي", hex: "#0ea5e9" },
-        { name: "بنفسجي", hex: "#7c3aed" },
-      ],
-    },
-  ]);
+  const [cart, setCart] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const addToCart = (product) => {
-    setCartItems((prevItems) => {
-      const existingItem = prevItems.find(
-        (item) => 
-          item.id === product.id && 
-          item.size === product.size && 
-          item.color === product.color
-      );
-      
-      if (existingItem) {
-        return prevItems.map((item) =>
-          item.id === product.id && 
-          item.size === product.size && 
-          item.color === product.color
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
+  // تحميل السلة من localStorage عند التحميل الأولي
+  useEffect(() => {
+    const loadCart = () => {
+      try {
+        const savedCart = localStorage.getItem("cart");
+        if (savedCart) {
+          const parsedCart = JSON.parse(savedCart);
+          // التحقق من صحة البيانات المحملة
+          if (Array.isArray(parsedCart)) {
+            setCart(parsedCart);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to load cart:", error);
+        localStorage.removeItem("cart");
+      } finally {
+        setIsLoading(false);
       }
-      return [...prevItems, { ...product, quantity: 1 }];
+    };
+
+    loadCart();
+  }, []);
+
+  // حفظ السلة في localStorage عند أي تغيير
+  useEffect(() => {
+    if (!isLoading) {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+  }, [cart, isLoading]);
+
+  // إضافة إلى السلة مع معالجة الأخطاء
+  const addToCart = useCallback((product, quantity = 1, options = {}) => {
+    if (!product || !product.id) {
+      toast.error("منتج غير صحيح");
+      return;
+    }
+
+    if (quantity < 1) {
+      toast.warning("الكمية يجب أن تكون على الأقل 1");
+      return;
+    }
+
+    setCart((prevCart) => {
+      const existingItemIndex = prevCart.findIndex(
+        (item) =>
+          item.product.id === product.id &&
+          JSON.stringify(item.options) === JSON.stringify(options)
+      );
+
+      if (existingItemIndex >= 0) {
+        // تحديث الكمية إذا كان المنتج موجودًا بنفس الخيارات
+        const updatedCart = [...prevCart];
+        updatedCart[existingItemIndex] = {
+          ...updatedCart[existingItemIndex],
+          quantity: updatedCart[existingItemIndex].quantity + quantity,
+        };
+        toast.success("تم تحديث الكمية في السلة");
+        return updatedCart;
+      } else {
+        console.log("Cart items:", cart);
+        // إضافة منتج جديد إلى السلة
+        toast.success("تمت إضافة المنتج إلى السلة");
+        return [
+          ...prevCart,
+          {
+            product,
+            quantity,
+            options,
+            addedAt: new Date().toISOString(),
+          },
+        ];
+      }
     });
-  };
+  }, []);
 
-  const removeFromCart = (productId) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== productId));
-  };
+  // إزالة من السلة
+  const removeFromCart = useCallback((cartItemId) => {
+    setCart((prevCart) => {
+      const updatedCart = prevCart.filter(
+        (item) => item.product.id !== cartItemId
+      );
+      if (updatedCart.length < prevCart.length) {
+        toast.success("تمت إزالة المنتج من السلة");
+      }
+      return updatedCart;
+    });
+  }, []);
 
-  const updateQuantity = (productId, newQuantity, newSize, newColor) => {
-    if (newQuantity < 1) return;
-    
-    setCartItems((prevItems) =>
-      prevItems.map((item) =>
-        item.id === productId
-          ? { 
-              ...item, 
-              quantity: newQuantity,
-              size: newSize || item.size,
-              color: newColor || item.color
-            }
+  // تحديث الكمية مع التحقق
+  const updateQuantity = useCallback((cartItemId, newQuantity) => {
+    if (newQuantity < 1) {
+      toast.warning("الكمية يجب أن تكون على الأقل 1");
+      return;
+    }
+
+    if (newQuantity > 100) {
+      toast.warning("الحد الأقصى للكمية هو 100");
+      return;
+    }
+
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        item.product.id === cartItemId
+          ? { ...item, quantity: newQuantity }
           : item
       )
     );
-  };
+  }, []);
 
-  const clearCart = () => {
-    setCartItems([]);
-  };
+  // تفريغ السلة
+  const clearCart = useCallback(() => {
+    setCart([]);
+    toast.info("تم تفريغ السلة");
+  }, []);
 
-  const getCartTotal = () => {
-    return cartItems.reduce((total, item) => {
-      return total + (item.price * item.quantity);
-    }, 0).toFixed(2);
-  };
+  // حساب الإجمالي مع الخصومات إن وجدت
+  const cartTotal = cart.reduce((total, item) => {
+    const price =
+      typeof item.product.price === "string"
+        ? parseFloat(item.product.price.replace(/[^\d.-]/g, ""))
+        : item.product.price;
+    return total + price * item.quantity;
+  }, 0);
 
-  const getCartCount = () => {
-    return cartItems.reduce((count, item) => count + item.quantity, 0);
-  };
+  // حساب عدد العناصر الفريدة
+  const uniqueItemsCount = cart.length;
+
+  // حساب إجمالي الكميات
+  const totalItemsCount = cart.reduce(
+    (count, item) => count + item.quantity,
+    0
+  );
+
+  // التحقق من وجود منتج في السلة
+  const isInCart = useCallback(
+    (productId) => {
+      return cart.some((item) => item.product.id === productId);
+    },
+    [cart]
+  );
 
   return (
     <CartContext.Provider
       value={{
-        cartItems,
+        cart,
+        isLoading,
         addToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
-        getCartTotal,
-        getCartCount,
+        cartTotal,
+        uniqueItemsCount,
+        totalItemsCount,
+        isInCart,
+        cartDiscount: cart.reduce(
+          (total, item) =>
+            item.product.discountPrice
+              ? total +
+                (item.product.price - item.product.discountPrice) *
+                  item.quantity
+              : total,
+          0
+        ),
       }}
     >
       {children}
@@ -122,4 +183,10 @@ export const CartProvider = ({ children }) => {
   );
 };
 
-export default CartContext;
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart must be used within a CartProvider");
+  }
+  return context;
+};

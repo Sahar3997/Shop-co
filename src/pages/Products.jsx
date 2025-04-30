@@ -2,181 +2,199 @@ import { useState } from 'react';
 import { HeartIcon, ShoppingBagIcon, StarIcon } from "@heroicons/react/24/outline";
 import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { EffectFade, Autoplay, Pagination, Navigation } from 'swiper/modules';
+import { EffectCreative, Autoplay, Pagination, Navigation } from 'swiper/modules';
+import { useCart } from '../context/CartContext';
+import FilterProducts from '../components/FilterProducts';
 import 'swiper/css';
-import 'swiper/css/effect-fade';
+import 'swiper/css/effect-creative';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
-
+import { allProducts } from './data';
 const Products = () => {
-  const [favorites, setFavorites] = useState(new Set());
+  const { addToCart } = useCart();
 
-  const products = [
-    {
-      id: 1,
-      name: "فستان سهرة أنيق",
-      nameEn: "Elegant Evening Dress",
-      price: "1,299 ريال",
-      rating: 4.8,
-      images: [
-        "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?ixlib=rb-4.0.3",
-        "https://images.unsplash.com/photo-1623609163859-ca93c959b5b9?ixlib=rb-4.0.3",
-        "https://images.unsplash.com/photo-1596783074918-c84cb06531ca?ixlib=rb-4.0.3"
-      ],
-      colors: ["#9333EA", "#EC4899", "#2563EB"],
-      sizes: ["S", "M", "L", "XL"]
-    },
-    {
-      id: 2,
-      name: "فستان زفاف كلاسيكي",
-      nameEn: "Classic Wedding Dress",
-      price: "3,499 ريال",
-      rating: 5.0,
-      images: [
-        "https://images.unsplash.com/photo-1596783074918-c84cb06531ca?ixlib=rb-4.0.3",
-        "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?ixlib=rb-4.0.3",
-        "https://images.unsplash.com/photo-1623609163859-ca93c959b5b9?ixlib=rb-4.0.3"
-      ],
-      colors: ["#FFFFFF", "#FDF2F8", "#FFF1F2"],
-      sizes: ["S", "M", "L", "XL"]
-    },
-    {
-      id: 3,
-      name: "فستان كاجوال عصري",
-      nameEn: "Modern Casual Dress",
-      price: "799 ريال",
-      rating: 4.5,
-      images: [
-        "https://images.unsplash.com/photo-1623609163859-ca93c959b5b9?ixlib=rb-4.0.3",
-        "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?ixlib=rb-4.0.3",
-        "https://images.unsplash.com/photo-1596783074918-c84cb06531ca?ixlib=rb-4.0.3"
-      ],
-      colors: ["#059669", "#7C3AED", "#DB2777"],
-      sizes: ["S", "M", "L", "XL"]
-    }
-  ];
 
-  const toggleFavorite = (productId) => {
-    setFavorites(prev => {
-      const newFavorites = new Set(prev);
-      if (newFavorites.has(productId)) {
-        newFavorites.delete(productId);
-      } else {
-        newFavorites.add(productId);
-      }
-      return newFavorites;
-    });
-  };
-
+  const [filteredProducts, setFilteredProducts] = useState(allProducts);
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white py-16 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
-            منتجاتنا المميزة
-          </h1>
-          <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-            اكتشفي مجموعتنا الحصرية من الفساتين المصممة لتناسب كل المناسبات
-          </p>
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-purple-50" >
+      <div className=" mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        {/* Hero Section */}
+        <div className="relative mb-16">
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-3/4 h-32 bg-gradient-to-r from-purple-100/50 via-pink-100/50 to-purple-100/50 blur-3xl" />
+          </div>
+          <div className="relative text-center">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
+              منتجاتنا المميزة
+            </h1>
+            <p className="text-gray-600 max-w-2xl mx-auto text-lg">
+              اكتشفي مجموعتنا الحصرية من الفساتين المصممة لتناسب كل المناسبات
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {products.map((product) => (
-            <div key={product.id} className="group relative bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
-              <div className="aspect-w-3 aspect-h-4 relative">
-                <Swiper
-                  effect={'fade'}
-                  grabCursor={true}
-                  autoplay={{
-                    delay: 3000,
-                    disableOnInteraction: false,
-                  }}
-                  pagination={{
-                    clickable: true,
-                    dynamicBullets: true,
-                  }}
-                  navigation={true}
-                  modules={[EffectFade, Autoplay, Pagination, Navigation]}
-                  className="product-swiper h-full"
-                >
-                  {product.images.map((image, index) => (
-                    <SwiperSlide key={index}>
-                      <img
-                        src={image}
-                        alt={`${product.name} - صورة ${index + 1}`}
-                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                      />
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
-
-                <button
-                  onClick={() => toggleFavorite(product.id)}
-                  className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-300"
-                >
-                  {favorites.has(product.id) ? (
-                    <HeartSolidIcon className="h-6 w-6 text-pink-500" />
-                  ) : (
-                    <HeartIcon className="h-6 w-6 text-gray-600" />
-                  )}
-                </button>
-              </div>
-
-              <div className="p-6">
-                <div className="mb-4">
-                  <h3 className="text-xl font-bold text-gray-900 mb-1">{product.name}</h3>
-                  <p className="text-sm text-gray-500">{product.nameEn}</p>
-                </div>
-
-                <div className="flex items-center mb-4">
-                  <div className="flex items-center">
-                    <StarIcon className="h-5 w-5 text-yellow-400 fill-current" />
-                    <span className="ml-1 text-sm font-medium text-gray-600">{product.rating}</span>
-                  </div>
-                  <span className="mx-2 text-gray-300">•</span>
-                  <span className="text-lg font-bold text-purple-600">{product.price}</span>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                    <span className="text-sm text-gray-600">الألوان:</span>
-                    <div className="flex space-x-1 rtl:space-x-reverse">
-                      {product.colors.map((color, index) => (
-                        <button
-                          key={index}
-                          className="w-6 h-6 rounded-full border-2 border-white ring-2 ring-transparent hover:ring-gray-300 transition-all duration-300"
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                    <span className="text-sm text-gray-600">المقاسات:</span>
-                    <div className="flex space-x-1 rtl:space-x-reverse">
-                      {product.sizes.map((size) => (
-                        <button
-                          key={size}
-                          className="w-8 h-8 flex items-center justify-center rounded-full border-2 border-gray-200 text-sm font-medium text-gray-600 hover:border-purple-500 hover:text-purple-500 transition-all duration-300"
-                        >
-                          {size}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <button className="mt-6 w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 px-4 rounded-lg font-medium hover:from-purple-700 hover:to-pink-700 transition-all duration-300 flex items-center justify-center space-x-2 rtl:space-x-reverse">
-                  <ShoppingBagIcon className="h-5 w-5" />
-                  <span>أضف إلى السلة</span>
-                </button>
-              </div>
+        {/* Products and Filters Section */}
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* Filter Section */}
+          <div className="lg:w-72 lg:shrink-0">
+            <div className="sticky top-24 bg-white rounded-2xl shadow-lg border border-gray-100/50 backdrop-blur-xl backdrop-saturate-150">
+              <FilterProducts products={allProducts} setFilteredProducts={setFilteredProducts} />
             </div>
-          ))}
+          </div>
+
+          {/* Product Grid */}
+          <div className="flex-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {filteredProducts.map((product) => (
+                <div 
+                  key={product.id} 
+                  className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 h-[500px] hover:border-purple-200"
+                >
+                  {/* top card img */}
+                  <div className="relative pt-[80%]">
+                    <div className="absolute inset-0">
+                      <Swiper
+                        effect={'creative'}
+                        creativeEffect={{
+                          prev: {
+                            translate: [0, 0, -400],
+                          },
+                          next: {
+                            translate: ['100%', 0, 0],
+                          },
+                        }}
+                        grabCursor={true}
+                        autoplay={{
+                          delay: 3500,
+                          disableOnInteraction: false,
+                        }}
+                        pagination={{
+                          clickable: true,
+                          dynamicBullets: true,
+                        }}
+                        // navigation={true}
+                        modules={[EffectCreative, Autoplay, Pagination, Navigation]}
+                        className="product-swiper h-full"
+                      >
+                        {product.images.map((image, index) => (
+                          <SwiperSlide key={index}>
+                            <div className="relative w-full h-full group-hover:scale-105 transition-transform duration-700">
+                              <img
+                                src={image}
+                                alt={`${product.name} - صورة ${index + 1}`}
+                                className="absolute inset-0 w-full h-full object-fill "
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            </div>
+                          </SwiperSlide>
+                        ))}
+                      </Swiper>
+
+                      <div className="absolute top-3 left-3 z-10">
+                        {product.isNew && (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                            جديد
+                          </span>
+                        )}
+                        {product.ispopular&&(
+                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                               اكثر رواجًا
+                           </span>
+                        )}
+                      </div>
+
+                      <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/60 via-black/30 to-transparent">
+                        <h3 className="text-white font-bold text-lg leading-tight mb-1 line-clamp-2">
+                          {product.name}
+                        </h3>
+                        <p className="text-white/80 text-sm line-clamp-1">{product.nameEn}</p>
+                      </div>
+                    </div>
+                  </div>
+                  {/* footer card */}
+                  <div className="p-4 space-y-4">
+                    {/* view poise */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <StarIcon className="h-4 w-4 text-yellow-400 fill-current" />
+                        <span className="text-sm font-medium text-gray-600">{product.rating}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                          {product.price}
+                        </span>
+                        {product.oldPrice && (
+                          <span className="text-sm text-gray-400 line-through">
+                            {product.oldPrice}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      {/* selected color */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium text-gray-700">الألوان المتوفرة</span>
+                          <span className="text-xs text-gray-500">{product.colors.length} ألوان</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {product.colors.map((color, index) => (
+                            <button
+                              key={index}
+                              className="w-7 h-7 rounded-full border-2 border-white ring-1 ring-gray-200 hover:ring-2 hover:ring-purple-500 hover:-translate-y-0.5 transition-all duration-300 relative group/color shadow-sm"
+                              style={{ backgroundColor: color }}
+                            >
+                              <span className="absolute bottom-full right-1/2 translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-900 rounded-lg opacity-0 group-hover/color:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+                                {color}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                     {/* selected size  */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium text-gray-700">المقاسات المتوفرة</span>
+                          <span className="text-xs text-gray-500">{product.sizes.length} مقاسات</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {product.sizes.map((size) => (
+                            <button
+                              key={size}
+                              className="min-w-[2rem] h-7 px-2 flex items-center justify-center rounded-lg border text-xs font-medium text-gray-600 bg-white hover:bg-purple-50 hover:border-purple-500 hover:text-purple-500 hover:-translate-y-0.5 transition-all duration-300"
+                            >
+                              {size}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button  
+                      onClick={() => addToCart({
+                        ...product,
+                        size: product.sizes[0],
+                        color: product.colors[0]
+                      })}
+                      className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-2.5 px-4 rounded-xl text-sm font-medium hover:from-purple-700 hover:to-pink-700 transform hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl group/cart overflow-hidden relative"
+                    >
+                      <span className="relative z-10 flex items-center gap-2">
+                        <ShoppingBagIcon className="h-4 w-4 cursor-pointer transform group-hover/cart:scale-110 transition-transform duration-300" />
+                        <span>أضف إلى السلة</span>
+                      </span>
+                      <div className="absolute inset-0 bg-gradient-to-r from-pink-600 to-purple-600 opacity-0 group-hover/cart:opacity-100 transition-opacity duration-300" />
+                    </button>
+                  </div>
+
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-
- 
     </div>
   );
 };
