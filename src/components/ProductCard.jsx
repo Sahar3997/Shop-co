@@ -5,7 +5,6 @@ import {
   HeartIcon,
   StarIcon,
 } from "@heroicons/react/24/outline";
-<<<<<<< HEAD
 // import { useCart } from "../context/CartContext";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
@@ -13,15 +12,6 @@ import { motion } from "framer-motion";
 function ProductCard({ ids ,handleAddToCart}) {
   const { id } = useParams();
   // const { addToCart } = useCart();
-=======
-import { useCart } from "../context/CartContext";
-import { useEffect } from "react";
-import { motion } from "framer-motion";
-
-function ProductCard({ ids }) {
-  const { id } = useParams();
-  const { addToCart } = useCart();
->>>>>>> d3011dfe6c84eb9e94799cae78f0ff573a65a57f
 
   const isFeaturedPage = id || ids === "isFeatured";
   const isOnSalePage = id || ids === "isOnSale";
