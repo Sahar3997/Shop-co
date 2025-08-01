@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ShoppingBagIcon, StarIcon } from "@heroicons/react/24/outline";
+
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectCreative, Autoplay, Pagination, Navigation } from 'swiper/modules';
 import { useCart } from '../context/CartContext';

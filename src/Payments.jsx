@@ -144,6 +144,8 @@ function PaymentGateway() {
 
   return (
 <div className="h-full bg-gray-50 grid grid-cols-1 lg:grid-cols-2 shadow-lg p-4">
+
+    <div className="h-full bg-gray-50 flex  justify-center shadow-lg p-4 ">
       <div className="bg-white rounded-xl  overflow-hidden max-w-md w-full">
         <div className="p-6">
           <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">
@@ -399,6 +401,8 @@ function PaymentGateway() {
       
       <ShippingPage/>
     </div>
+ </div>
+
   );
 }
 

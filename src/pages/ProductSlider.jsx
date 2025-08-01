@@ -89,7 +89,7 @@ function ProductSlider() {
       .map((_, i) => (
         <StarIcon
           key={i}
-          className={`w-4 h-4  ${
+          className={`w-4 h-4 ${
             i < Math.floor(rating)
               ? "text-yellow-400 fill-current"
               : "text-gray-300"

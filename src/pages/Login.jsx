@@ -127,7 +127,7 @@ export default function Login() {
 
           <div className="text-center">
             <p className="text-sm text-gray-600">
-              Don't have an account?{' '}
+              Don t have an account?{' '}
               <Link to="/register" className="font-medium text-purple-600 hover:text-purple-500">
                 Sign up
               </Link>

@@ -26,6 +26,16 @@ const Home = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  // const addToCart = (dress) => {
+  //   // Show logo and modal
+  //   setShowLogo(true);
+  //   setShowModal(true);
+
+  //   // Hide logo after 3 seconds
+  //   setTimeout(() => {
+  //     setShowLogo(false);
+  //   }, 3000);
+  // };
   const handleAddToCart = (product) => {
     setShowLogo(true);
     setShowModal(true);
@@ -183,6 +193,9 @@ const Home = () => {
       {/* <ProductCard ids="isOnSale" /> */}
       <ProductSlider />
       <Categories/>
+      <ProductCard ids="isFeatured" />
+      <ProductCard ids="isOnSale" />
+      <ProductSlider />
       {/* Featured Section */}
       <div className="container mx-auto px-4 py-16">
         <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">
