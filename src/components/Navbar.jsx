@@ -2,7 +2,7 @@ import  { useState } from "react";
 import { FiSearch } from "react-icons/fi";
 import { FaRegUserCircle } from "react-icons/fa";
 import { SlBasket } from "react-icons/sl";
-export default function NavBar() {
+export default function Navbar() {
   const [selectedOption, setSelectedOption] = useState("Shop");
 
   return (

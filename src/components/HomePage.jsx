@@ -1,10 +1,10 @@
-import NavBar from "./NavBar";
+import Navbar from "./Navbar";
 // import './app.css'
 function HomePage() {
   return (
     <>
       <div className="bg-gray-100  ">
-        <NavBar />
+        <Navbar />
         {/* content + img */}
         <div className="grid grid-cols-2">
           {/* content  */}
